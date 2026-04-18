@@ -12,9 +12,14 @@ M.toggle_fstring = function()
 
 	local winnr = vim.api.nvim_get_current_win()
 	local cursor = vim.api.nvim_win_get_cursor(winnr)
-	
+
 	-- Get node at cursor using modern vim.treesitter API
-	local node = vim.treesitter.get_node()
+	-- Prefer injected trees (e.g. python in markdown code fences).
+	local node = vim.treesitter.get_node({
+		bufnr = current_buf,
+		pos = { cursor[1] - 1, cursor[2] },
+		ignore_injections = false,
+	})
 
 	while (node ~= nil) and (node:type() ~= "string") do
 		node = node:parent()
